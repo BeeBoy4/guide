@@ -60,7 +60,6 @@ main{padding:0 clamp(16px,4vw,56px) 80px}
   </details>
   <details class="grp g-k"><summary>Vizsga</summary>
   <a class="k" href="#kkk">KKK szabályok</a>
-  <a class="k" href="#puska">Holnapi checklist</a>
   </details>
 </nav>
 <main>
@@ -767,23 +766,7 @@ $torolt = DB::table('rendelesek')->where('razon', $razon)->delete();</script></d
 </tbody></table>
 <p>Mindkét projektrészen legalább 40%-ot el kell érni.</p>
 </section>
-
-<section class="sec" data-s>
-<h2 class="k-k" id="puska">Holnapi checklist</h2>
-<ul>
-<li>☐ Új WPF projekt → <b>Add → Resource Dictionary</b> → <code>Styles.xaml</code> → bekötés az <code>App.xaml</code>-ben</li>
-<li>☐ <code>Grid.RowDefinitions</code> / <code>ColumnDefinitions</code> – számold meg a sorokat a feladatlap képén</li>
-<li>☐ Minden elemen <code>Grid.Row</code>, <code>Grid.Column</code>, a legnagyobb index = darabszám − 1</li>
-<li>☐ Átnyúló elemek: <code>RowSpan</code>, <code>ColumnSpan</code></li>
-<li>☐ Minden kiolvasott mezőnek van <code>x:Name</code>-je</li>
-<li>☐ <code>adatokRendben()</code>: üres mező, számformátum, Regex, DatePicker null, ComboBox −1</li>
-<li>☐ <code>using System.Text.RegularExpressions;</code></li>
-<li>☐ Gomb <code>Click</code> → ha rendben, sikerüzenet <code>MessageBox</code>-szal</li>
-<li>☐ Futtatás (<kbd>F5</kbd>) és minden hibaágat kipróbálni</li>
-</ul>
-</section>
-
-
+   
 </main>
 </div>
 
