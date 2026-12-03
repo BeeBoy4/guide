@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laci kódsegédlete</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tanulói puska, egyenes, gyakorlatias – vizsga előtti este
+   IDEA: egy IDE / Visual Studio ablak: oldalsáv = Solution Explorer, tartalom = szerkesztő
+   PICTURE: a BetegGUI ablak HTML-ben újrarajzolva, rácsvonalakkal (Grid sor/oszlop számozás)
+   COLOUR and TYPE: sötét #0f1115 alap, WPF kék, Laravel piros, KKK zöld; IBM Plex Sans + JetBrains Mono
+   LAYOUT: bal oldalsáv navigáció (900px felett sticky), jobbra hosszú, fejezetekre bontott tartalom */
+:root{color-scheme:light dark;--bg:light-dark(#f6f7f9,#0f1115);--panel:light-dark(#ffffff,#161a21);--line:light-dark(#dde1e8,#262c36);--ink:light-dark(#151820,#e6e8ee);--mut:light-dark(#5a6372,#9aa3b2);--wpf:light-dark(#2f5fd0,#7aa2ff);--lar:light-dark(#d4321f,#ff6b5e);--kkk:light-dark(#3d8a1f,#a6e27a);--code:light-dark(#f0f2f6,#0b0d11)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.12;text-wrap:balance;margin:0 0 .5em}h2{font-size:clamp(26px,3.2vw,36px);margin-top:1.6em}h3{font-size:20px;margin-top:1.6em}
+a{color:inherit}code,pre,kbd{font-family:"JetBrains Mono",ui-monospace,monospace}
+p code,li code,td code{background:var(--code);border:1px solid var(--line);padding:1px 5px;border-radius:5px;font-size:.88em;overflow-wrap:anywhere}
+pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.wrap{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1320px;margin:0 auto}
+nav.side{position:sticky;top:0;height:100vh;overflow-y:auto;padding:24px 18px;border-right:1px solid var(--line)}
+.brand{font-weight:700;font-size:18px;margin-bottom:4px}.brand small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.side input{width:100%;font:16px inherit;padding:10px 12px;margin:16px 0 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.side input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--wpf);outline-offset:2px}
+.grp{margin-top:10px}.grp summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:0 10px;border-radius:8px;font-weight:600;font-size:15px;border:1px solid var(--line);background:var(--panel)}.grp summary::-webkit-details-marker{display:none}.grp summary::after{content:"▸";transition:transform .2s;color:var(--mut)}.grp[open] summary::after{transform:rotate(90deg)}.grp a{margin:4px 0 0 8px}.g-w summary{border-left:4px solid var(--wpf)}.g-l summary{border-left:4px solid var(--lar)}.g-k summary{border-left:4px solid var(--kkk)}
+.side a{display:block;text-decoration:none;padding:6px 10px;border-radius:6px;font-size:15px;border-left:3px solid transparent}
+.side a:hover{background:var(--panel)}summary:focus-visible{outline:2px solid var(--wpf);outline-offset:2px}.side a.w{border-color:var(--wpf)}.side a.l{border-color:var(--lar)}.side a.k{border-color:var(--kkk)}
+main{padding:0 clamp(16px,4vw,56px) 80px}
+@media(max-width:900px){.wrap{display:block}nav.side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:14px 16px}}
+</style>
+<div class="wrap">
+<nav class="side" aria-label="Tartalom">
+  <div class="brand">Laci kódsegédlete<small>WPF · Laravel · vizsgaszabályok</small></div>
+  <input id="q" type="search" placeholder="Keresés a segédletben…" aria-label="Keresés">
+  <details class="grp g-w"><summary>C# WPF</summary>
+  <a class="w" href="#wpf-grid">Grid elrendezés</a>
+  <a class="w" href="#wpf-style">Stílusok (Styles.xaml)</a>
+  <a class="w" href="#wpf-vezerlok">Vezérlők kiolvasása</a>
+  <a class="w" href="#wpf-valid">Validáció</a>
+  <a class="w" href="#wpf-hibak">Gyakori hibák</a>
+  </details>
+  <details class="grp g-l"><summary>Laravel API</summary>
+  <a class="l" href="#lar-laragon">Projekt Laragonban</a>
+  <a class="l" href="#lar-szerkezet">Projekt szerkezete</a>
+  <a class="l" href="#lar-route">Route-ok</a>
+  <a class="l" href="#lar-model">Model (SQL)</a>
+  <a class="l" href="#lar-controller">Controller</a>
+  <a class="l" href="#lar-teszt">Tesztelés (Postman)</a>
+  <a class="l" href="#lar-crud">CRUD minták</a>
+  <a class="l" href="#lar-qb">Query Builder</a>
+  </details>
+  <details class="grp g-k"><summary>Vizsga</summary>
+  <a class="k" href="#kkk">KKK szabályok</a>
+  <a class="k" href="#puska">Holnapi checklist</a>
+  </details>
+</nav>
+<main>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,3vw,44px);align-items:center;padding:clamp(28px,4vw,56px) 0 12px}
+.hero h1{font-size:clamp(34px,4.4vw,50px)}.hero p{color:var(--mut);max-width:58ch}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.tags span{font-size:13px;padding:4px 10px;border-radius:99px;border:1px solid var(--line)}
+.win{background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 18px 50px -20px rgba(0,0,0,.45);overflow:hidden}
+.bar{display:flex;justify-content:space-between;align-items:center;padding:7px 12px;font-size:13px;border-bottom:1px solid var(--line)}
+.bar i{font-style:normal;letter-spacing:10px;color:var(--mut)}
+.form{position:relative;display:grid;grid-template-columns:110px minmax(0,1fr) 92px;grid-template-rows:repeat(6,38px) 86px;margin:12px;font-size:13px}
+.form>*{position:relative;z-index:1}
+.form .lb{justify-self:end;align-self:center;padding-right:8px}
+.form .in{align-self:center;height:26px;border:1px solid var(--line);border-radius:3px;background:var(--bg);display:flex;align-items:center;padding:0 6px;color:var(--mut);font-size:12px}
+.form .btn{grid-column:3;grid-row:1/7;margin:8px;border:1px solid var(--line);border-radius:4px;display:grid;place-items:center;background:var(--code)}
+.form .ta{grid-column:1/4;grid-row:7;margin:5px 0;border:1px solid var(--line);border-radius:3px;background:var(--bg);padding:6px;color:var(--mut);font-size:12px}
+.gl{position:absolute;inset:0;z-index:2;pointer-events:none;display:grid;grid-template-columns:110px minmax(0,1fr) 92px;grid-template-rows:repeat(6,38px) 86px}
+.gl div{border:1px dashed color-mix(in srgb,var(--wpf) 45%,transparent)}
+.gl b{position:absolute;font:600 10px "JetBrains Mono";color:var(--wpf);background:var(--panel);padding:0 2px;border-radius:3px}
+.cap{font-size:13px;color:var(--mut);padding:0 12px 12px}
+@media(max-width:600px){.hero{grid-template-columns:1fr}.form{grid-template-columns:80px minmax(0,1fr) 64px}.gl{grid-template-columns:80px minmax(0,1fr) 64px}}
+</style>
+<section class="hero" id="top">
+  <div>
+    <h1>WPF űrlap és Laravel API – lépésről lépésre</h1>
+    <p>Űrlapos WPF alkalmazás és Laravel REST API lépésről lépésre. Minden kódban magyarázó kommentek vannak, a végén a vizsgaszabályok és egy checklist.</p>
+    <div class="tags"><span>C# WPF</span><span>XAML stílusok</span><span>Laravel + Laragon</span><span>REST API</span><span>KKK</span></div>
+  </div>
+  <figure class="win" style="margin:0" aria-label="A BetegGUI ablak rácsvonalakkal">
+    <div class="bar"><span>Betegfelvétel</span><i>– ▢ ✕</i></div>
+    <div class="form">
+      <div class="gl" id="gl"></div>
+      <div class="lb">TAJ szám</div><div class="in">123456789</div>
+      <div class="btn">Felvitel</div>
+      <div class="lb" style="grid-row:2">Név</div><div class="in" style="grid-row:2;grid-column:2">Kovács Anna</div>
+      <div class="lb" style="grid-row:3">Születési dátum</div><div class="in" style="grid-row:3;grid-column:2;width:150px">2001. 05. 14. ▦</div>
+      <div class="lb" style="grid-row:4">Nem</div><div class="in" style="grid-row:4;grid-column:2;justify-content:space-between">Nő <span>▾</span></div>
+      <div class="lb" style="grid-row:5">VIP</div><div class="in" style="grid-row:5;grid-column:2;width:16px;padding:0;justify-content:center">✓</div>
+      <div class="lb" style="grid-row:6">Jelenlegi panaszok</div>
+      <div class="ta">Fejfájás, három napja…</div>
+    </div>
+    <figcaption class="cap">A szaggatott vonalak a <code>Grid</code> cellái: 7 sor (0–6) × 3 oszlop (0–2). A gomb <code>Grid.RowSpan="6"</code>, a szövegdoboz <code>Grid.ColumnSpan="3"</code>. Mintaadatok.</figcaption>
+  </figure>
+</section>
+
+<style>
+.sec{border-top:1px solid var(--line);padding-top:8px;margin-top:40px}
+.lead{color:var(--mut);max-width:70ch}
+.k-w{color:var(--wpf)}.k-l{color:var(--lar)}.k-k{color:var(--kkk)}
+.cb{position:relative;margin:14px 0 18px;border:1px solid var(--line);border-radius:10px;background:var(--code)}
+.cb .fn{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 8px 6px 14px;border-bottom:1px solid var(--line);font:13px "JetBrains Mono";color:var(--mut)}
+.cb button{font:13px "IBM Plex Sans";min-height:32px;padding:0 12px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.cb pre{margin:0;padding:14px;font-size:13.5px;line-height:1.55;tab-size:4}
+.tip,.warn{border-radius:8px;padding:12px 14px;margin:14px 0;border:1px solid var(--line);background:var(--panel)}
+.tip b,.warn b{display:block;margin-bottom:2px}
+.tip{border-left:4px solid var(--kkk)}.warn{border-left:4px solid var(--lar)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600;color:var(--mut);font-size:13px}
+ol li,ul li{margin:4px 0}
+.hl-k{color:light-dark(#8a2bb8,#c792ea)}.hl-s{color:light-dark(#2e7d32,#c3e88d)}.hl-c{color:var(--mut);font-style:italic}.hl-t{color:light-dark(#1565c0,#82aaff)}.hl-n{color:light-dark(#b45309,#f78c6c)}.hl-a{color:light-dark(#00838f,#89ddff)}
+.hide{display:none!important}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+
+<!-- ===================== WPF ===================== -->
+<section class="sec" data-s>
+<h2 class="k-w">C# WPF – űrlapos alkalmazás</h2>
+<p class="lead">Tipikus feladat egy űrlapos ablak: címkék, beviteli mezők, egy gomb, és egy <code>adatokRendben()</code> metódus, ami ellenőrzi a beírt adatokat. Három fájl dolgozik együtt: <code>MainWindow.xaml</code> (kinézet), <code>MainWindow.xaml.cs</code> (logika), <code>Styles.xaml</code> + <code>App.xaml</code> (stílusok).</p>
+</section>
+
+<section data-s>
+<h3 id="wpf-grid">1. Grid – sorok és oszlopok</h3>
+<p>A <code>Grid</code> egy táblázat. Először megmondod, hány sora és oszlopa van, utána minden elemnél megadod, melyik cellába kerül. A számozás <b>0-tól</b> indul.</p>
+<div class="cb" data-f="MainWindow.xaml – a rács vázlata"><script type="text/plain" data-lang="xml"><Grid Margin="10">                       <!-- 10px belső margó az ablak széle körül -->
+    <Grid.RowDefinitions>
+        <RowDefinition Height="40"/>       <!-- 0. sor: fix 40 px magas -->
+        <RowDefinition Height="40"/>       <!-- 1. sor -->
+        <RowDefinition Height="Auto"/>     <!-- Auto = olyan magas, mint a tartalma -->
+        <RowDefinition MinHeight="100"/>   <!-- nincs Height = kitölti a maradék helyet (*) -->
+    </Grid.RowDefinitions>
+    <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="120"/>    <!-- 0. oszlop: címkék -->
+        <ColumnDefinition/>                <!-- 1. oszlop: Width="*" → a maradék hely -->
+        <ColumnDefinition Width="120"/>    <!-- 2. oszlop: gomb -->
+    </Grid.ColumnDefinitions>
+
+    <!-- Elhelyezés: Grid.Row + Grid.Column -->
+    <Label   Grid.Row="0" Grid.Column="0" Content="TAJ szám"/>
+    <TextBox Grid.Row="0" Grid.Column="1" x:Name="textbox_TAJ_szam"/>
+
+    <!-- Több cellán átnyúló elem: RowSpan / ColumnSpan -->
+    <Button Grid.Row="0" Grid.Column="2" Grid.RowSpan="2" Content="Felvitel"/>
+    <TextBox Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="3"/>
+</Grid></script></div>
+<table class="stack"><thead><tr><th>Méret</th><th>Jelentés</th><th>Mikor használd</th></tr></thead><tbody>
+<tr><td><code>Height="40"</code></td><td>Fix pixel</td><td>Egysoros mezők sorai</td></tr>
+<tr><td><code>Height="Auto"</code></td><td>Akkora, mint a tartalom</td><td>Címkék, gombsor</td></tr>
+<tr><td><code>Height="*"</code> vagy semmi</td><td>A maradék hely</td><td>Többsoros szövegdoboz</td></tr>
+<tr><td><code>Width="25*"</code>, <code>"50*"</code></td><td>Arányos (25:25:50)</td><td>Pl. 1/4 – 1/4 – 1/2 felosztás</td></tr>
+</tbody></table>
+</section>
+
+<section data-s>
+<h3 id="wpf-style">2. Stílusok – Styles.xaml + App.xaml</h3>
+<p>A stílus egy újrahasználható beállításcsomag (margó, igazítás, betűméret…). Nem minden mezőre írod rá egyenként, hanem egyszer definiálod, és hivatkozol rá. Lépések Visual Studióban:</p>
+<ol>
+<li>Jobb klikk a projekten → <b>Add → Resource Dictionary…</b> → név: <code>Styles.xaml</code></li>
+<li>Beleírod a <code>&lt;Style&gt;</code> elemeket (lent).</li>
+<li>Az <code>App.xaml</code>-ben bekötöd, így az egész programban elérhető lesz.</li>
+<li>Az elemeknél: <code>Style="{StaticResource kulcsNev}"</code></li>
+</ol>
+<div class="cb" data-f="Styles.xaml"><script type="text/plain" data-lang="xml"><ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- x:Key = a stílus neve, ezzel hivatkozol rá. TargetType = milyen elemre való -->
+    <Style x:Key="labelSt" TargetType="Label">
+        <Setter Property="VerticalContentAlignment" Value="Center"/>  <!-- függőlegesen középre -->
+    </Style>
+
+    <!-- TargetType="Control": a TextBox, ComboBox, DatePicker, Button mind Control-ból
+         származik, ezért ugyanaz a stílus mindegyikre ráhúzható -->
+    <Style x:Key="inputSt" TargetType="Control">
+        <Setter Property="Margin" Value="0,5,0,5"/>                   <!-- bal, fent, jobb, lent -->
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+    </Style>
+
+    <!-- Többsoros szövegdoboz -->
+    <Style x:Key="textboxMultiSt" TargetType="TextBox">
+        <Setter Property="Margin" Value="0,5,0,5"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>               <!-- sortörés a szélén -->
+        <Setter Property="AcceptsReturn" Value="True"/>              <!-- Enter = új sor -->
+        <Setter Property="VerticalScrollBarVisibility" Value="Auto"/><!-- görgetősáv ha kell -->
+    </Style>
+
+    <!-- BasedOn: egy meglévő stílusra épít, és csak a különbséget írod hozzá -->
+    <Style x:Key="gombSt" TargetType="Button" BasedOn="{StaticResource inputSt}">
+        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="FontSize" Value="16"/>
+        <Setter Property="Background" Value="LightSteelBlue"/>
+        <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+
+    <!-- Kulcs NÉLKÜLI (implicit) stílus: automatikusan minden CheckBox-ra érvényes -->
+    <Style TargetType="CheckBox">
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+
+    <!-- Trigger: feltételhez kötött beállítás, pl. ha az egér fölötte van -->
+    <Style x:Key="hoverSt" TargetType="TextBox" BasedOn="{StaticResource inputSt}">
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="BorderBrush" Value="DodgerBlue"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+</ResourceDictionary></script></div>
+<div class="cb" data-f="App.xaml – bekötés"><script type="text/plain" data-lang="xml"><Application x:Class="BetegUI.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             StartupUri="MainWindow.xaml">
+    <Application.Resources>
+        <!-- Így lesz a Styles.xaml minden ablakban elérhető -->
+        <ResourceDictionary Source="Styles.xaml" />
+    </Application.Resources>
+</Application></script></div>
+<div class="tip"><b>Tipp: ha nincs külön fájl</b>A stílust az ablakba is írhatod: <code>&lt;Window.Resources&gt; &lt;Style …/&gt; &lt;/Window.Resources&gt;</code> a <code>&lt;Grid&gt;</code> elé. Ugyanúgy működik, csak ennél az egy ablaknál.</div>
+<div class="warn"><b>⚠ StaticResource hiba</b>Ha a <code>Style="{StaticResource inputSt}"</code> pirosan aláhúzódik, vagy indításkor „Cannot find resource” hibát kapsz: elírtad a kulcsot, vagy kimaradt a bekötés az <code>App.xaml</code>-ből. A kis- és nagybetű számít.</div>
+</section>
+
+<section data-s>
+<h3 id="wpf-vezerlok">3. Vezérlők és értékük kiolvasása C#-ban</h3>
+<table class="stack"><thead><tr><th>Vezérlő</th><th>XAML</th><th>Érték C#-ban</th></tr></thead><tbody>
+<tr><td>TextBox</td><td><code>&lt;TextBox x:Name="textbox_nev"/&gt;</code></td><td><code>textbox_nev.Text</code></td></tr>
+<tr><td>DatePicker</td><td><code>&lt;DatePicker x:Name="datepicker_szuldat"/&gt;</code></td><td><code>datepicker_szuldat.SelectedDate</code> (<code>DateTime?</code>, lehet <code>null</code>!)</td></tr>
+<tr><td>ComboBox</td><td><code>&lt;ComboBox x:Name="combobox_nem"&gt;&lt;ComboBoxItem Content="Nő"/&gt;…</code></td><td><code>combobox_nem.SelectedIndex</code> (−1 = semmi), <code>combobox_nem.Text</code></td></tr>
+<tr><td>CheckBox</td><td><code>&lt;CheckBox x:Name="checkbox_VIP"/&gt;</code></td><td><code>checkbox_VIP.IsChecked == true</code> (<code>bool?</code>)</td></tr>
+<tr><td>RadioButton</td><td><code>&lt;RadioButton GroupName="nem" x:Name="rb_ferfi"/&gt;</code></td><td><code>rb_ferfi.IsChecked == true</code></td></tr>
+<tr><td>Button</td><td><code>&lt;Button Click="button_kuld_Click"/&gt;</code></td><td>Az eseménykezelő metódus fut le</td></tr>
+</tbody></table>
+<div class="tip"><b>Tipp: eseménykezelő gyorsan</b>A XAML-ben írd be, hogy <code>Click="</code>, és válaszd a <b>&lt;New Event Handler&gt;</b> lehetőséget: a Visual Studio legenerálja a metódust a .cs fájlba.</div>
+</section>
+
+<section data-s>
+<h3 id="wpf-valid">4. Validáció – minták</h3>
+<p>A minta mindig ugyanaz: egy <code>bool</code>-t visszaadó metódus, ami az első hibánál kiírja az üzenetet és <code>false</code>-szal kilép. Ha minden jó, <code>true</code>.</p>
+<div class="cb" data-f="Ellenőrzési minták (C#)"><script type="text/plain" data-lang="csharp">using System.Text.RegularExpressions;   // Regex-hez kell! (a fájl tetejére)
+
+// --- Kötelező mező (üres vagy csak szóköz) ---
+if (string.IsNullOrWhiteSpace(textbox_nev.Text))
+{
+    MessageBox.Show("A név megadása kötelező!", "Hiba");
+    return false;
+}
+
+// --- Pontosan 9 számjegy (TAJ) – Regex-szel a legbiztosabb ---
+// ^ = eleje, \d = számjegy, {9} = pontosan 9 db, $ = vége
+if (!Regex.IsMatch(textbox_TAJ_szam.Text, @"^\d{9}$"))
+{
+    MessageBox.Show("A TAJ szám pontosan 9 számjegy legyen!", "Hiba");
+    return false;
+}
+
+// --- Szám-e? int.TryParse: nem dob kivételt, true/false-t ad ---
+if (!int.TryParse(textbox_kor.Text, out int kor) || kor < 0 || kor > 120)
+{
+    MessageBox.Show("A kor 0 és 120 közötti egész szám legyen!", "Hiba");
+    return false;
+}
+
+// --- Minimum hossz, de üresen is jó (pl. e-mail tárgy) ---
+if (textbox_targy.Text.Length < 5 && textbox_targy.Text != "")
+{
+    MessageBox.Show("A tárgy legalább 5 karakter vagy üres legyen!", "Hiba");
+    return false;
+}
+
+// --- Legalább az egyik ki legyen töltve (pl. e-mail címzettek) ---
+if (textbox_cimzett.Text == "" && textbox_masolat.Text == "" && textbox_titkos_masolat.Text == "")
+{
+    MessageBox.Show("Legalább egy címzettet adjon meg!", "Hiba");
+    return false;
+}
+
+// --- Formátum Regex-szel (rendszám: ABC123) ---
+if (!Regex.IsMatch(textbox_rendszam.Text, @"^[A-Z]{3}[0-9]{3}$"))
+{
+    MessageBox.Show("Hibás rendszám! Pl. ABC123", "Hiba");
+    return false;
+}
+
+// --- Csak magyar betű, szóköz, pont (név) ---
+if (!Regex.IsMatch(textbox_tulajdonos.Text, @"^[a-zA-ZáéíóöőúüűÁÉÍÓÖŐÚÜŰ .]+$"))
+{
+    MessageBox.Show("A név csak betűket, szóközt és pontot tartalmazhat!", "Hiba");
+    return false;
+}
+
+// --- E-mail cím egyszerű ellenőrzése ---
+if (!Regex.IsMatch(textbox_cimzett.Text, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
+{
+    MessageBox.Show("Érvénytelen e-mail cím!", "Hiba");
+    return false;
+}
+
+// --- DatePicker: ki van-e választva, és nem jövőbeli-e ---
+if (datepicker_szuldat.SelectedDate == null)
+{
+    MessageBox.Show("Válasszon születési dátumot!", "Hiba");
+    return false;
+}
+if (datepicker_szuldat.SelectedDate.Value > DateTime.Today)
+{
+    MessageBox.Show("A születési dátum nem lehet a jövőben!", "Hiba");
+    return false;
+}
+
+// --- ComboBox: választott-e valamit ---
+if (combobox_nem.SelectedIndex == -1)
+{
+    MessageBox.Show("Válassza ki a nemet!", "Hiba");
+    return false;
+}</script></div>
+<table class="stack"><thead><tr><th>Regex</th><th>Jelentés</th></tr></thead><tbody>
+<tr><td><code>^ … $</code></td><td>Az egész szövegre illeszkedjen (eleje–vége)</td></tr>
+<tr><td><code>\d</code> vagy <code>[0-9]</code></td><td>Egy számjegy</td></tr>
+<tr><td><code>[A-Z]</code>, <code>[a-z]</code></td><td>Egy nagy- / kisbetű (ékezet nélkül)</td></tr>
+<tr><td><code>{3}</code>, <code>{2,5}</code></td><td>Pontosan 3 db, 2–5 db</td></tr>
+<tr><td><code>+</code>, <code>*</code>, <code>?</code></td><td>Legalább 1, akárhány, 0 vagy 1</td></tr>
+<tr><td><code>\s</code>, <code>[^@]</code></td><td>Szóköz-féle karakter; bármi, ami nem @</td></tr>
+</tbody></table>
+</section>
+
+<section data-s>
+<h3 id="wpf-hibak">5. Gyakori hibák</h3>
+<ul>
+<li><b>Nem létező oszlop:</b> ha egy elem <code>Grid.Column="3"</code>, de csak 0, 1, 2 oszlop van. A WPF ilyenkor csendben az utolsóba teszi, de dolgozatban ez hibának számít. Mindig <b>oszlopszám − 1</b> a legnagyobb index.</li>
+<li><b><code>int.Parse</code> TAJ-ra:</b> a <code>"-12345678"</code> is 9 karakter és sikeresen szám lesz belőle. A <code>Regex ^\d{9}$</code> ezt kiszűri.</li>
+<li><b>DatePicker null:</b> <code>SelectedDate.Value</code> összeomlik, ha nincs dátum választva – előbb mindig <code>== null</code> ellenőrzés.</li>
+<li><b>CheckBox:</b> <code>if (checkbox_VIP.IsChecked)</code> nem fordul le, mert <code>bool?</code>. Írd így: <code>== true</code>.</li>
+<li><b>Regex using:</b> ha a <code>Regex</code> piros, hiányzik a <code>using System.Text.RegularExpressions;</code>.</li>
+<li><b>x:Name vs. Name:</b> a C# kód csak a névvel ellátott elemeket látja. Név nélkül nem tudod kiolvasni.</li>
+<li>Elgépelés: „Egyébb” → <b>Egyéb</b>.</li>
+</ul>
+</section>
+
+<!-- ===================== LARAVEL ===================== -->
+<section class="sec" data-s>
+<h2 class="k-l">Laravel REST API Laragonnal</h2>
+<p class="lead">Mintafeladat: egy <code>webvill</code> adatbázis, <code>termekek</code> és <code>rendelesek</code> tábla, és egy <code>POST /api/RendelesLeadas</code> végpont. Felépítés: nyers SQL a Modelben (<code>DB::select</code>, <code>DB::insert</code>), ellenőrzés a Controllerben.</p>
+</section>
+
+<section data-s>
+<h3 id="lar-laragon">1. Laravel projekt Laragonban – lépésről lépésre</h3>
+<p>A teljes folyamat sorrendben. Minden lépésnél ott van, mit csinál és miért kell.</p>
+
+<p><b>1. Laragon indítása.</b> Nyisd meg a Laragont → <b>Start All</b>. Elindul a webszerver és a MySQL. Ha a MySQL nem fut, később „Connection refused” hibát kapsz.</p>
+
+<p><b>2. Projekt létrehozása.</b> A Laragon <b>Terminal</b> gombjával (vagy Menu → Quick app → Laravel):</p>
+<div class="cb" data-f="Laragon Terminal"><script type="text/plain" data-lang="bash">cd C:\laragon\www
+composer create-project laravel/laravel [projektneve]
+#   → letölti a Laravelt és a függőségeit egy új [projektneve] mappába
+cd [projektneve]</script></div>
+
+<p><b>3. API route fájl.</b></p>
+<div class="cb" data-f="Laragon Terminal"><script type="text/plain" data-lang="bash">php artisan install:api
+#   → létrejön a routes/api.php (Laravel 11-től alapból nincs!)
+#   → feltelepül a Sanctum (token alapú hitelesítés – a dogához nem kell)
+#     emiatt jelenik meg a personal_access_tokens migráció</script></div>
+
+<p><b>4. Migrációk törlése</b> – ha nem migrációkkal dolgozol. Töröld a <code>database/migrations</code> mappa fájljait. A dogán/vizsgán általában kész <code>.sql</code> fájlt kapsz; a migrációk ilyenkor csak felesleges táblákat (users, cache, jobs…) hoznának létre.</p>
+
+<p><b>5. Adatbázis importálása.</b> Laragonban <b>Database</b> gomb → HeidiSQL (vagy <code>localhost/phpmyadmin</code>) → új adatbázis, pl. <code>[adatbazisneve]</code>, <b>utf8mb4_hungarian_ci</b> → a kapott <code>.sql</code> fájl importálása (HeidiSQL: Fájl → SQL fájl futtatása).</p>
+
+<p><b>6. A .env beállítása.</b> A port, user és jelszó a XAMPP/Laragon/phpMyAdmin beállításától függ:</p>
+<div class="cb" data-f=".env"><script type="text/plain" data-lang="ini">DB_CONNECTION=mysql        # alapból sqlite – ÁT KELL ÍRNI mysql-re!
+DB_HOST=127.0.0.1
+DB_PORT=3306               # ha a MySQL más porton fut (pl. 3307), ide azt írd
+DB_DATABASE=[adatbazisneve] # az importált adatbázis neve
+DB_USERNAME=root           # Laragonban alapból root
+DB_PASSWORD=               # Laragon/XAMPP: üres
+
+SESSION_DRIVER=file        # database helyett – lásd lent a session hibát
+CACHE_STORE=file           # database helyett – ugyanazért</script></div>
+<div class="tip"><b>Tipp: session hiba</b>Ha törölted a migrációkat, nincs <code>sessions</code> tábla, ezért „Table sessions doesn't exist” hiba jöhet. Megoldás a kettő közül az egyik: a <code>.env</code>-ben <code>SESSION_DRIVER=file</code> (fent már benne van), vagy a <code>config/session.php</code>-ban <code>'driver' =&gt; 'null'</code>. A <code>CACHE_STORE=file</code> ugyanezt oldja meg a cache táblára.</div>
+
+<p><b>7. Model + Controller egy paranccsal.</b></p>
+<div class="cb" data-f="Laragon Terminal"><script type="text/plain" data-lang="bash">php artisan make:model -c --api [Nev]
+#   -c     → Controllert is csinál ([Nev]Controller)
+#   --api  → a Controllerbe API metódusokat tesz: index, store, show, update, destroy
+#            (create és edit nincs, mert az HTML űrlapokhoz kellene)
+# Ha migrációval dolgozol:  php artisan make:model -mc --api [Nev]   (-m = migráció is)
+
+# Vagy külön-külön, saját névvel:
+php artisan make:controller WebvillController
+php artisan make:model webvill</script></div>
+
+<p><b>8. Route-ok felvétele</b> a <code>routes/api.php</code>-ba (részletesen lent, a 3. pontban).</p>
+<div class="warn"><b>⚠ Route-ok: „api” szó NÉLKÜL!</b>A <code>routes/api.php</code>-ba <code>Route::get("termekek", …)</code> kerül, <strong>nem</strong> <code>"api/termekek"</code> – a Laravel magától elé teszi. Hívni viszont már így kell: <code>http://localhost:8000/api/termekek</code>, JavaScriptből relatívan: <code>fetch("/api/termekek")</code>.</div>
+
+<p><b>9. Szerver indítása és ellenőrzés.</b></p>
+<div class="cb" data-f="Laragon Terminal"><script type="text/plain" data-lang="bash">php artisan serve
+#   → http://localhost:8000
+# Ha hozzáférési hiba miatt nem indul a 8000–8010 portokon:
+php artisan serve --port=9000
+#   → http://localhost:9000
+
+php artisan route:list      # kiírja az összes útvonalat – látod, jó-e az /api/... cím</script></div>
+<div class="warn"><b>⚠ .env módosítás után</b>Ha a <code>php artisan serve</code> fut, állítsd le (<kbd>Ctrl+C</kbd>) és indítsd újra, különben a régi beállítással dolgozik. Ha még mindig rossz: <code>php artisan config:clear</code>.</div>
+</section>
+
+<section data-s>
+<h3 id="lar-szerkezet">2. Melyik fájl mit csinál?</h3>
+<table class="stack"><thead><tr><th>Fájl</th><th>Feladata</th></tr></thead><tbody>
+<tr><td><code>routes/api.php</code></td><td>URL → melyik Controller melyik metódusa. Minden útvonal elé automatikusan <code>/api/</code> kerül.</td></tr>
+<tr><td><code>app/Http/Controllers/…Controller.php</code></td><td>Kéréskezelés: adatok kiolvasása, ellenőrzés, válasz JSON-ban státuszkóddal.</td></tr>
+<tr><td><code>app/Models/….php</code></td><td>Adatbázis-műveletek (SQL lekérdezések).</td></tr>
+<tr><td><code>bootstrap/app.php</code></td><td>Beállítás: az <code>api/*</code> hibák is JSON-ban jöjjenek (az <code>shouldRenderJsonWhen</code> sorral).</td></tr>
+<tr><td><code>.env</code></td><td>Adatbázis-kapcsolat, környezet.</td></tr>
+</tbody></table>
+<p>A folyamat: <b>kérés → route → controller → model → adatbázis → model → controller → JSON válasz</b>.</p>
+</section>
+
+<section data-s>
+<h3 id="lar-route">3. Route-ok – routes/api.php</h3>
+<div class="cb" data-f="routes/api.php"><script type="text/plain" data-lang="php"><?php
+
+use App\Http\Controllers\WebvillController;   // a Controller importálása – nélküle hiba!
+use Illuminate\Support\Facades\Route;
+
+// Route::METÓDUS("útvonal", [Controller::class, "metódusNév"]);
+Route::post("RendelesLeadas", [WebvillController::class, "RendelesLeadas"]);  // POST /api/RendelesLeadas
+
+// További tipikus végpontok:
+Route::get("termekek", [WebvillController::class, "TermekLista"]);           // GET    /api/termekek
+Route::get("termekek/{id}", [WebvillController::class, "EgyTermek"]);        // GET    /api/termekek/5
+Route::put("rendelesek/{id}", [WebvillController::class, "RendelesModosit"]);// PUT    /api/rendelesek/3
+Route::delete("rendelesek/{id}", [WebvillController::class, "RendelesTorol"]);// DELETE /api/rendelesek/3
+// A {id} értéke a controller metódus paramétereként érkezik</script></div>
+</section>
+
+<section data-s>
+<h3 id="lar-model">4. Model – nyers SQL a DB facade-dal</h3>
+<div class="cb" data-f="app/Models/webvill.php"><script type="text/plain" data-lang="php"><?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;    // a DB:: használatához kell
+
+class webvill extends Model
+{
+    // INSERT – true/false-t ad vissza. A ? helyére kerülnek sorban a tömb elemei
+    // (paraméterezett lekérdezés = véd az SQL injection ellen)
+    public static function RendelesLeadas(string $rdatum, int $tazon, int $db) {
+        return DB::insert("INSERT INTO `rendelesek`(`rdatum`, `tazon`, `db`) VALUES (?,?,?)",
+                          [$rdatum, $tazon, $db]);
+    }
+
+    // SELECT – mindig TÖMBÖT ad vissza (üres tömb, ha nincs találat)
+    public static function TermekKeres(int $tazon) {
+        return DB::select("SELECT * FROM `termekek` WHERE tazon = ?", [$tazon]);
+    }
+
+    // A frissen beszúrt sor azonosítója – biztosabb, mint újra lekérdezni
+    public static function UtolsoAzonosito() {
+        return DB::getPdo()->lastInsertId();
+    }
+
+    public static function OsszesTermek() {
+        return DB::select("SELECT * FROM `termekek` ORDER BY tnev");
+    }
+
+    // UPDATE / DELETE – az érintett sorok számát adja vissza (0 = nem volt ilyen)
+    public static function RendelesModosit(int $razon, int $db) {
+        return DB::update("UPDATE `rendelesek` SET db = ? WHERE razon = ?", [$db, $razon]);
+    }
+
+    public static function RendelesTorol(int $razon) {
+        return DB::delete("DELETE FROM `rendelesek` WHERE razon = ?", [$razon]);
+    }
+}</script></div>
+<p class="lead" style="font-size:14px">A <code>tnev</code> oszlopnév csak példa – nézd meg a valódi tábla oszlopait HeidiSQL-ben.</p>
+</section>
+
+<section data-s>
+<h3 id="lar-controller">5. Controller – ellenőrzés + JSON válasz</h3>
+<div class="cb" data-f="app/Http/Controllers/WebvillController.php"><script type="text/plain" data-lang="php"><?php
+
+namespace App\Http\Controllers;
+
+use App\Models\webvill;
+use Illuminate\Http\Request;
+
+class WebvillController
+{
+    // POST /api/RendelesLeadas   body: {"db": 3, "tazon": 2, "rdatum": "2026-12-20"}
+    public function RendelesLeadas(Request $request) {
+        // 1) Adatok kiolvasása a JSON törzsből
+        $db     = $request->json("db");
+        $tazon  = $request->json("tazon");
+        $rdatum = $request->json("rdatum");
+
+        // 2) Hiányzó adat → 400 Bad Request
+        if (empty($db) || empty($tazon) || empty($rdatum)) {
+            return response()->json(["valasz" => "Hiányos adatok!"], 400);
+        }
+
+        // 3) Létezik-e a termék? A DB::select tömböt ad → empty() ha nincs találat
+        $ellen = webvill::TermekKeres($tazon);
+        if (empty($ellen)) {
+            return response()->json(["valasz" => "Nincs ilyen termék!"], 404);
+        }
+
+        // 4) Dátum a jövőben legyen. "Y-m-d" formátumú szövegek összehasonlíthatók
+        if ($rdatum <= date('Y-m-d')) {
+            return response()->json(["valasz" => "Adj meg egy későbbi dátumot!"], 400);
+        }
+
+        // 5) Mentés
+        if (webvill::RendelesLeadas($rdatum, $tazon, $db)) {
+            $razon = webvill::UtolsoAzonosito();
+            return response()->json(["razon" => $razon], 201);   // 201 Created
+        }
+
+        // 6) Ha valami mégis elromlott – return nélkül üres válasz menne vissza!
+        return response()->json(["valasz" => "Sikertelen mentés!"], 500);
+    }
+
+    // GET /api/termekek
+    public function TermekLista() {
+        return response()->json(webvill::OsszesTermek(), 200);
+    }
+
+    // GET /api/termekek/{id} – az {id} paraméterként érkezik
+    public function EgyTermek($id) {
+        $t = webvill::TermekKeres($id);
+        if (empty($t)) {
+            return response()->json(["valasz" => "Nincs ilyen termék!"], 404);
+        }
+        return response()->json($t[0], 200);   // [0] = az első (egyetlen) sor
+    }
+
+    // PUT /api/rendelesek/{id}   body: {"db": 5}
+    public function RendelesModosit(Request $request, $id) {
+        $db = $request->json("db");
+        if (empty($db) || $db < 1) {
+            return response()->json(["valasz" => "Hibás darabszám!"], 400);
+        }
+        $erintett = webvill::RendelesModosit($id, $db);
+        if ($erintett == 0) {
+            return response()->json(["valasz" => "Nincs ilyen rendelés!"], 404);
+        }
+        return response()->json(["valasz" => "Sikeres módosítás!"], 200);
+    }
+
+    // DELETE /api/rendelesek/{id}
+    public function RendelesTorol($id) {
+        if (webvill::RendelesTorol($id) == 0) {
+            return response()->json(["valasz" => "Nincs ilyen rendelés!"], 404);
+        }
+        return response()->json(["valasz" => "Törölve!"], 200);
+    }
+}</script></div>
+<table class="stack"><thead><tr><th>Kód</th><th>Jelentés</th><th>Mikor</th></tr></thead><tbody>
+<tr><td><code>200</code></td><td>OK</td><td>Sikeres lekérdezés, módosítás, törlés</td></tr>
+<tr><td><code>201</code></td><td>Created</td><td>Sikeres beszúrás (POST)</td></tr>
+<tr><td><code>400</code></td><td>Bad Request</td><td>Hiányzó vagy hibás adat</td></tr>
+<tr><td><code>404</code></td><td>Not Found</td><td>Nincs ilyen rekord</td></tr>
+<tr><td><code>422</code></td><td>Unprocessable</td><td>A <code>$request->validate()</code> ezt adja automatikusan</td></tr>
+<tr><td><code>500</code></td><td>Server Error</td><td>Szerverhiba / sikertelen mentés</td></tr>
+</tbody></table>
+<div class="tip"><b>Tipp: a feladatlap dönt</b>Ha a feladat konkrét státuszkódot vagy üzenetszöveget ír elő (pl. „hiba esetén 400”), azt használd, ne a fenti táblázatot. Pl. ha a „Nincs ilyen termék” esetre is 400-at kér, akkor az legyen.</div>
+<div class="cb" data-f="Alternatíva: beépített validálás"><script type="text/plain" data-lang="php">// Rövidebb: ha valami hibás, a Laravel magától 422-es JSON választ küld
+$adat = $request->validate([
+    "db"     => "required|integer|min:1",
+    "tazon"  => "required|integer|exists:termekek,tazon",   // létezik-e a táblában
+    "rdatum" => "required|date|after:today",
+]);
+// innen $adat["db"], $adat["tazon"], $adat["rdatum"]</script></div>
+</section>
+
+<section data-s>
+<h3 id="lar-teszt">6. Tesztelés Postmannel / Thunder Clienttel</h3>
+<ol>
+<li>Metódus: <b>POST</b>, URL: <code>http://127.0.0.1:8000/api/RendelesLeadas</code></li>
+<li>Headers: <code>Accept: application/json</code> (így a hibák is JSON-ként jönnek)</li>
+<li>Body → <b>raw</b> → <b>JSON</b>:</li>
+</ol>
+<div class="cb" data-f="Kérés törzse"><script type="text/plain" data-lang="json">{
+    "db": 3,
+    "tazon": 2,
+    "rdatum": "2026-12-20"
+}</script></div>
+<p>Próbáld ki a hibás eseteket is: hiányzó mező, nem létező <code>tazon</code>, mai vagy múltbeli dátum – mindegyikre a megfelelő hibaüzenet és kód jöjjön.</p>
+<div class="warn"><b>⚠ Gyakori Laravel hibák</b>
+<ul style="margin:4px 0 0;padding-left:18px">
+<li><b>404 minden kérésre:</b> lemaradt az <code>/api/</code> az URL-ből, vagy GET-tel hívod a POST route-ot.</li>
+<li><b>„Class not found”:</b> hiányzik a <code>use App\Http\Controllers\…;</code> a route fájlból.</li>
+<li><b>„Connection refused / could not find driver”:</b> nem fut a MySQL a Laragonban, vagy a <code>.env</code> még sqlite.</li>
+<li><b>„Base table not found”:</b> elírt táblanév vagy nem importált adatbázis.</li>
+<li><b>Üres válasz:</b> a metódus egyik ága nem ad <code>return</code>-t.</li>
+</ul></div>
+</section>
+
+<section data-s>
+<h3 id="lar-crud">7. CRUD gyorstáblázat</h3>
+<table class="stack"><thead><tr><th>Művelet</th><th>HTTP</th><th>Route</th><th>DB hívás</th></tr></thead><tbody>
+<tr><td>Lista</td><td>GET</td><td><code>termekek</code></td><td><code>DB::select</code></td></tr>
+<tr><td>Egy elem</td><td>GET</td><td><code>termekek/{id}</code></td><td><code>DB::select(… WHERE id = ?)</code> → <code>[0]</code></td></tr>
+<tr><td>Új</td><td>POST</td><td><code>rendelesek</code></td><td><code>DB::insert</code></td></tr>
+<tr><td>Módosítás</td><td>PUT / PATCH</td><td><code>rendelesek/{id}</code></td><td><code>DB::update</code></td></tr>
+<tr><td>Törlés</td><td>DELETE</td><td><code>rendelesek/{id}</code></td><td><code>DB::delete</code></td></tr>
+</tbody></table>
+</section>
+
+<section data-s>
+<h3 id="lar-qb">8. Query Builder – SQL írása PHP metódusokkal</h3>
+<p>A Query Builder (<code>DB::table(…)</code>) ugyanazt csinálja, mint a nyers SQL, csak láncolt metódusokkal. Előnye: nem kell idézőjelekre, <code>?</code>-ekre figyelni, automatikusan véd az SQL injection ellen, és kevesebb az elgépelés. Mindkettőhöz ugyanaz a <code>use Illuminate\Support\Facades\DB;</code> kell.</p>
+<table class="stack"><thead><tr><th>Nyers SQL</th><th>Query Builder</th><th>Visszaad</th></tr></thead><tbody>
+<tr><td><code>SELECT * FROM termekek</code></td><td><code>DB::table('termekek')-&gt;get()</code></td><td>Collection (lista)</td></tr>
+<tr><td><code>… WHERE tazon = ?</code></td><td><code>-&gt;where('tazon', $id)</code></td><td>–</td></tr>
+<tr><td><code>… LIMIT 1</code> + <code>[0]</code></td><td><code>-&gt;first()</code></td><td>egy objektum vagy <code>null</code></td></tr>
+<tr><td><code>… WHERE id = ?</code> (elsődleges kulcs <code>id</code>)</td><td><code>-&gt;find($id)</code></td><td>egy objektum vagy <code>null</code></td></tr>
+<tr><td><code>SELECT COUNT(*)</code></td><td><code>-&gt;count()</code></td><td>szám</td></tr>
+<tr><td><code>INSERT</code></td><td><code>-&gt;insert([...])</code> / <code>-&gt;insertGetId([...])</code></td><td>true / új id</td></tr>
+<tr><td><code>UPDATE … WHERE</code></td><td><code>-&gt;where(...)-&gt;update([...])</code></td><td>érintett sorok száma</td></tr>
+<tr><td><code>DELETE … WHERE</code></td><td><code>-&gt;where(...)-&gt;delete()</code></td><td>érintett sorok száma</td></tr>
+</tbody></table>
+<div class="cb" data-f="Query Builder – lekérdezések (SELECT)"><script type="text/plain" data-lang="php">use Illuminate\Support\Facades\DB;
+
+// Összes sor
+$termekek = DB::table('termekek')->get();
+
+// Csak bizonyos oszlopok, rendezve
+$lista = DB::table('termekek')
+    ->select('tazon', 'tnev', 'ar')       // SELECT tazon, tnev, ar
+    ->orderBy('ar', 'desc')               // ORDER BY ar DESC
+    ->get();
+
+// Feltétel – egyenlőség (a középső '=' elhagyható)
+$egy = DB::table('termekek')->where('tazon', $tazon)->first();   // null, ha nincs
+if ($egy === null) { /* nincs ilyen termék */ }
+
+// Feltétel – összehasonlítás
+$dragak = DB::table('termekek')->where('ar', '>', 5000)->get();
+
+// Több feltétel: ÉS kapcsolat = egymás utáni where-ek
+$talalat = DB::table('rendelesek')
+    ->where('tazon', 2)
+    ->where('db', '>=', 3)
+    ->get();
+
+// VAGY kapcsolat
+$x = DB::table('termekek')->where('ar', '<', 1000)->orWhere('ar', '>', 10000)->get();
+
+// LIKE – szövegrészletre keresés (% = bármennyi karakter)
+$keres = DB::table('termekek')->where('tnev', 'like', '%' . $szo . '%')->get();
+
+// Intervallum, lista, NULL
+$decemberi = DB::table('rendelesek')->whereBetween('rdatum', ['2026-12-01', '2026-12-31'])->get();
+$kivalasztott = DB::table('termekek')->whereIn('tazon', [1, 3, 5])->get();
+$nincsAr = DB::table('termekek')->whereNull('ar')->get();
+
+// Dátum szerinti szűrés
+$maiUtan = DB::table('rendelesek')->where('rdatum', '>', date('Y-m-d'))->get();
+
+// Első N sor
+$top3 = DB::table('termekek')->orderByDesc('ar')->limit(3)->get();
+
+// Egyetlen érték / egy oszlop listája
+$nev  = DB::table('termekek')->where('tazon', 2)->value('tnev');   // "Kalapács"
+$nevek = DB::table('termekek')->pluck('tnev');                     // ["Kalapács", "Fűrész", …]
+
+// Létezik-e?
+if (DB::table('termekek')->where('tazon', $tazon)->exists()) { /* van */ }</script></div>
+<div class="cb" data-f="Query Builder – összesítés, csoportosítás, JOIN"><script type="text/plain" data-lang="php">// Összesítő függvények – egy számot adnak
+$db      = DB::table('rendelesek')->count();
+$osszes  = DB::table('rendelesek')->sum('db');
+$atlagAr = DB::table('termekek')->avg('ar');
+$max     = DB::table('termekek')->max('ar');
+
+// GROUP BY: termékenként hány darabot rendeltek
+// DB::raw = ide nyers SQL részletet írhatsz (pl. SUM(...) AS ...)
+$statisztika = DB::table('rendelesek')
+    ->select('tazon', DB::raw('SUM(db) AS osszdb'), DB::raw('COUNT(*) AS rendelesszam'))
+    ->groupBy('tazon')
+    ->having('osszdb', '>', 10)          // HAVING – csoportokra vonatkozó feltétel
+    ->get();
+
+// JOIN: a rendelések mellé a termék neve is
+$reszletes = DB::table('rendelesek')
+    ->join('termekek', 'rendelesek.tazon', '=', 'termekek.tazon')
+    ->select('rendelesek.razon', 'rendelesek.rdatum', 'rendelesek.db', 'termekek.tnev')
+    ->orderBy('rendelesek.rdatum')
+    ->get();
+
+// LEFT JOIN: olyan termékek is, amiket még senki nem rendelt
+$mind = DB::table('termekek')
+    ->leftJoin('rendelesek', 'termekek.tazon', '=', 'rendelesek.tazon')
+    ->select('termekek.tnev', DB::raw('COALESCE(SUM(rendelesek.db), 0) AS eladva'))
+    ->groupBy('termekek.tnev')
+    ->get();</script></div>
+<div class="cb" data-f="Query Builder – INSERT, UPDATE, DELETE"><script type="text/plain" data-lang="php">// INSERT – asszociatív tömb: 'oszlopnév' => érték
+DB::table('rendelesek')->insert([
+    'rdatum' => $rdatum,
+    'tazon'  => $tazon,
+    'db'     => $db,
+]);
+
+// INSERT + az új sor azonosítója (auto increment)
+// FIGYELEM: ha az elsődleges kulcs nem "id", a 2. paraméterben add meg a nevét
+$razon = DB::table('rendelesek')->insertGetId([
+    'rdatum' => $rdatum, 'tazon' => $tazon, 'db' => $db,
+], 'razon');
+
+// UPDATE – MINDIG legyen where, különben az összes sort módosítja!
+$erintett = DB::table('rendelesek')
+    ->where('razon', $razon)
+    ->update(['db' => $ujDb]);          // visszaad: hány sor változott (0 = nincs ilyen)
+
+// Növelés / csökkentés
+DB::table('termekek')->where('tazon', 2)->increment('keszlet', 5);
+DB::table('termekek')->where('tazon', 2)->decrement('keszlet');
+
+// DELETE – szintén csak where-rel!
+$torolt = DB::table('rendelesek')->where('razon', $razon)->delete();</script></div>
+<div class="tip"><b>Tipp: mit küldj vissza JSON-ben?</b>A <code>get()</code> eredménye (Collection) és a <code>first()</code> objektuma is mehet egyenesen a <code>response()-&gt;json(...)</code>-ba. Nyers <code>DB::select</code>-nél egy sorhoz <code>[0]</code> kellett, Query Buildernél erre van a <code>first()</code>.</div>
+<div class="warn"><b>⚠ Gyakori Query Builder hibák</b>
+<ul style="margin:4px 0 0;padding-left:18px">
+<li>Lemaradt a <code>-&gt;get()</code> / <code>-&gt;first()</code> a végéről → nem fut le a lekérdezés, csak egy Builder objektumod van.</li>
+<li><code>first()</code> után <code>empty()</code> helyett <code>=== null</code> vizsgálat a tiszta megoldás.</li>
+<li><code>insertGetId</code> nem <code>id</code> nevű kulcsnál a 2. paraméter nélkül hibás értéket adhat.</li>
+<li>Táblanév elgépelése: <code>termekek</code> vs <code>termek</code> – „Base table not found”.</li>
+</ul></div>
+</section>
+
+<!-- ===================== KKK ===================== -->
+<section class="sec" data-s>
+<h2 class="k-k" id="kkk">KKK – mit szabad a vizsgán?</h2>
+<p class="lead">A KKK a <b>Képzési és Kimeneti Követelmények</b> a Szoftverfejlesztő és -tesztelő szakmához. Ez rögzíti a vizsga részeit és a segédeszközök szabályait.</p>
+<h3>Az internethasználat szabálya</h3>
+<p>Az asztali- és webes szoftverfejlesztés vizsgarészen van internet, de a KKK szerint azt <b>kizárólag általános keresésre</b> lehet használni – <b>mással való kommunikációra</b> és <b>a vizsgához célirányosan elkészített anyagok letöltésére nem</b>. A hozzáférés konkrét címekre vagy időtartamra is korlátozható; ezt mindig az adott vizsgához kiadott útmutató mondja meg.</p>
+<table class="stack"><thead><tr><th>Valószínűleg rendben</th><th>Szabályba ütközik</th></tr></thead><tbody>
+<tr><td>Google-keresés egy hibaüzenetre</td><td>Messenger, Discord, e-mail, bármilyen üzenetküldés</td></tr>
+<tr><td>Hivatalos dokumentáció olvasása (Microsoft Learn, laravel.com/docs, php.net)</td><td>Saját előre megírt kód letöltése (GitHub repó, Drive, pendrive-ról bemásolva)</td></tr>
+<tr><td>Stack Overflow kérdések olvasása (nem posztolása)</td><td>Kifejezetten erre a vizsgára készített anyagok letöltése</td></tr>
+<tr><td>Szintaxis, függvénynév utánanézése</td><td>Kérdés feltevése fórumon, chatben; AI-chatbot – a vizsgautasítás dönt, de jellemzően tiltott, mert „kommunikáció”</td></tr>
+</tbody></table>
+
+<h3>Jó általános keresőszavak</h3>
+<ul>
+<li><code>wpf style resourcedictionary app.xaml</code></li>
+<li><code>wpf grid rowspan columnspan</code></li>
+<li><code>c# regex ismatch digits only</code></li>
+<li><code>laravel 11 install:api routes</code></li>
+<li><code>laravel DB::select raw query</code></li>
+<li><code>laravel response json status code</code></li>
+</ul>
+<h3>A vizsga szerkezete röviden</h3>
+<table class="stack"><thead><tr><th>Rész</th><th>Idő</th><th>Pont / arány</th></tr></thead><tbody>
+<tr><td>Központi interaktív vizsga (20 tesztkérdés, segédanyag nélkül)</td><td>45 perc</td><td>10%, legalább 40% kell</td></tr>
+<tr><td>Vizsgaremek bemutatása (csapatban, angol rész is)</td><td>30 perc</td><td>50 pont</td></tr>
+<tr><td>Asztali és webes fejlesztés (helyszíni, internettel)</td><td>240 perc</td><td>65 pont: konzolos 15, <b>grafikus (WPF) 10</b>, reszponzív web 10, <b>backend (REST API) 15</b>, frontend 15</td></tr>
+</tbody></table>
+<p>Mindkét projektrészen legalább 40%-ot el kell érni.</p>
+</section>
+
+<section class="sec" data-s>
+<h2 class="k-k" id="puska">Holnapi checklist</h2>
+<ul>
+<li>☐ Új WPF projekt → <b>Add → Resource Dictionary</b> → <code>Styles.xaml</code> → bekötés az <code>App.xaml</code>-ben</li>
+<li>☐ <code>Grid.RowDefinitions</code> / <code>ColumnDefinitions</code> – számold meg a sorokat a feladatlap képén</li>
+<li>☐ Minden elemen <code>Grid.Row</code>, <code>Grid.Column</code>, a legnagyobb index = darabszám − 1</li>
+<li>☐ Átnyúló elemek: <code>RowSpan</code>, <code>ColumnSpan</code></li>
+<li>☐ Minden kiolvasott mezőnek van <code>x:Name</code>-je</li>
+<li>☐ <code>adatokRendben()</code>: üres mező, számformátum, Regex, DatePicker null, ComboBox −1</li>
+<li>☐ <code>using System.Text.RegularExpressions;</code></li>
+<li>☐ Gomb <code>Click</code> → ha rendben, sikerüzenet <code>MessageBox</code>-szal</li>
+<li>☐ Futtatás (<kbd>F5</kbd>) és minden hibaágat kipróbálni</li>
+</ul>
+</section>
+
+
+</main>
+</div>
+
+<script>
+{
+  // Rács-overlay a hero ablakon
+  const gl = document.getElementById('gl');
+  let h = '';
+  for (let r = 0; r < 7; r++) for (let c = 0; c < 3; c++) h += '<div></div>';
+  gl.innerHTML = h;
+  [...gl.children].forEach((d, i) => { if (i % 3 === 2) { const b = document.createElement('b'); b.textContent = 'R' + ((i - 2) / 3); b.style.cssText = 'right:3px;bottom:1px'; d.style.position = 'relative'; d.appendChild(b); } });
+
+  // Egyszerű szintaxiskiemelés
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const KW = {
+    csharp: /\b(using|namespace|public|private|partial|class|static|void|bool|int|string|if|else|return|true|false|null|new|out|var)\b/g,
+    php: /\b(use|namespace|class|extends|public|static|function|return|if|empty|true|false|new)\b/g
+  };
+  function hl(code, lang) {
+    const toks = [];
+    const put = (cls, s) => { toks.push('<span class="hl-' + cls + '">' + esc(s) + '</span>'); return '\u0000' + (toks.length - 1) + '\u0001'; };
+    let s = code;
+    if (lang === 'xml') {
+      s = s.replace(/<!--[\s\S]*?-->/g, m => put('c', m));
+      s = s.replace(/"[^"\n]*"/g, m => put('s', m));
+      s = s.replace(/(<\/?)([\w.:]+)/g, (m, a, b) => put('p', a) + put('t', b));
+      s = s.replace(/\b([\w.:]+)(?==)/g, m => put('a', m));
+    } else {
+      if (lang !== 'json') s = s.replace(/(^|\s)(\/\/[^\n]*|#[^\n]*)/gm, (m, a, b) => a + put('c', b));
+      s = s.replace(/@?"[^"\n]*"|'[^'\n]*'/g, m => put('s', m));
+      if (KW[lang]) s = s.replace(KW[lang], m => put('k', m));
+      if (lang === 'php') s = s.replace(/\$\w+/g, m => put('a', m));
+      s = s.replace(/(?<![\u0000\w])\d+\b/g, m => put('n', m));
+    }
+    // escape everything outside tokens
+    return s.split(/(\u0000\d+\u0001)/).map(p => { const t = p.match(/^\u0000(\d+)\u0001$/); return t ? toks[+t[1]] : esc(p); }).join('');
+  }
+
+  // Kódblokkok felépítése + Másolás gomb
+  document.querySelectorAll('.cb').forEach(cb => {
+    const src = cb.querySelector('script[type="text/plain"]');
+    const code = src.textContent.replace(/^\n/, '').replace(/\s+$/, '');
+    const lang = src.dataset.lang;
+    const bar = document.createElement('div'); bar.className = 'fn';
+    const name = document.createElement('span'); name.textContent = cb.dataset.f;
+    const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = 'Másolás';
+    btn.addEventListener('click', () => {
+      navigator.clipboard.writeText(code).then(() => { btn.textContent = 'Másolva ✓'; setTimeout(() => btn.textContent = 'Másolás', 1500); }).catch(() => { btn.textContent = 'Jelöld ki kézzel'; });
+    });
+    bar.append(name, btn);
+    const pre = document.createElement('pre'); const c = document.createElement('code');
+    c.innerHTML = hl(code, lang); pre.appendChild(c);
+    src.replaceWith(bar, pre);
+  });
+
+  // Keresés: a szekciókat szűri
+  const secs = [...document.querySelectorAll('[data-s]')];
+  document.getElementById('q').addEventListener('input', e => {
+    const q = e.target.value.trim().toLowerCase();
+    secs.forEach(s => s.classList.toggle('hide', q !== '' && !s.textContent.toLowerCase().includes(q)));
+  });
+
+  // Táblázatcímkék mobilra
+  for (const c of document.querySelectorAll('.stack td')) { let i = 0, p = c; while (p = p.previousElementSibling) i += p.colSpan; c.dataset.l = c.closest('table').rows[0].cells[i]?.textContent || ''; }
+}
+</script>
+</body>
+</html>
